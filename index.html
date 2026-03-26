@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FOCO — Rotina & Estudos</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--bg2:#0f1015;--bg3:#16171e;--bg4:#1d1e27;--bg5:#24252f;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);--border3:rgba(255,255,255,0.18);
+  --text:#eeedf5;--text2:#8b8a9e;--text3:#4a4960;
+  --a:#6c63ff;--a2:#9d97ff;--a3:#c4c0ff;
+  --green:#2dd4bf;--green2:#99f6e4;
+  --amber:#fbbf24;--amber2:#fde68a;
+  --red:#f87171;--red2:#fecaca;
+  --pink:#f472b6;--blue:#60a5fa;--orange:#fb923c;
+  --r:14px;--rsm:8px;--rxl:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;z-index:50}
+.sidebar-logo{font-size:21px;font-weight:900;letter-spacing:-0.5px;margin-bottom:2rem;padding-left:.5rem;background:linear-gradient(135deg,var(--a2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-logo span{display:block;font-size:10px;font-weight:400;-webkit-text-fill-color:var(--text3);letter-spacing:.8px;margin-top:-4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rsm);cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;transition:.15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,.15);color:var(--a2)}
+.nav-item .ni{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-sec{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;padding:1.1rem .5rem .35rem;text-transform:uppercase}
+
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(15,16,21,0.96);border-top:1px solid var(--border);backdrop-filter:blur(20px);z-index:100;padding:6px 0 max(8px,env(safe-area-inset-bottom))}
+.bnav{display:flex;justify-content:space-around}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 8px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:9px;font-family:'Outfit',sans-serif;font-weight:500;transition:.15s}
+.bnav-btn.active{color:var(--a2)}
+.bnav-btn .bi{font-size:20px}
+
+main{margin-left:220px;padding:2rem;min-height:100vh}
+section{display:none;animation:fu .25s ease}
+section.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.ph{margin-bottom:1.75rem}
+.ph h1{font-size:27px;font-weight:800;letter-spacing:-.5px}
+.ph p{color:var(--text2);font-size:13px;margin-top:3px}
+.ph-meta{display:flex;align-items:center;gap:8px;margin-bottom:.5rem;flex-wrap:wrap}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.bg-pu{background:rgba(108,99,255,.15);color:var(--a2)}
+.bg-gr{background:rgba(45,212,191,.1);color:var(--green)}
+.bg-am{background:rgba(251,191,36,.1);color:var(--amber)}
+.bg-re{background:rgba(248,113,113,.1);color:var(--red)}
+.bg-bl{background:rgba(96,165,250,.1);color:var(--blue)}
+.bg-pk{background:rgba(244,114,182,.1);color:var(--pink)}
+.bg-or{background:rgba(251,146,60,.1);color:var(--orange)}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem}
+.card2{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center}
+.stat-n{font-size:28px;font-weight:800;letter-spacing:-1px}
+.stat-l{font-size:11px;color:var(--text2);margin-top:2px}
+.stat.sa .stat-n{color:var(--a2)}.stat.sg .stat-n{color:var(--green)}.stat.sam .stat-n{color:var(--amber)}.stat.sb .stat-n{color:var(--blue)}
+
+.pb-wrap{background:var(--bg5);border-radius:20px;height:6px;overflow:hidden}
+.pb-fill{height:100%;border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pb-a{background:linear-gradient(90deg,var(--a),var(--a2))}
+.pb-g{background:linear-gradient(90deg,#0d9488,var(--green))}
+.pb-am{background:linear-gradient(90deg,#d97706,var(--amber))}
+.pb-r{background:linear-gradient(90deg,#dc2626,var(--red))}
+
+.mot{background:var(--bg2);border:1px solid rgba(108,99,255,.2);border-radius:var(--r);padding:1.5rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.mot::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(108,99,255,.12) 0%,transparent 70%)}
+.mot-q{font-size:17px;font-weight:600;line-height:1.5;margin-bottom:.5rem;position:relative;z-index:1}
+.mot-a{font-size:12px;color:var(--a2);position:relative;z-index:1}
+
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.task-row:last-child{border-bottom:none;padding-bottom:0}
+.task-row:first-child{padding-top:0}
+.tcheck{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:.2s;background:transparent}
+.tcheck.on{background:var(--green);border-color:var(--green)}
+.tcheck.on::after{content:'✓';color:#051210;font-size:11px;font-weight:800}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.tdot.alta{background:var(--red)}.tdot.media{background:var(--amber)}.tdot.baixa{background:var(--green)}
+.ttext{flex:1;min-width:0;cursor:pointer;font-size:14px}
+.ttext.done{text-decoration:line-through;color:var(--text3)}
+.tmeta{font-size:11px;color:var(--text3);margin-top:1px}
+.tdel{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:2px 6px;border-radius:6px;transition:.15s;flex-shrink:0}
+.tdel:hover{color:var(--red);background:rgba(248,113,113,.1)}
+
+.habit-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.habit-row:last-child{border-bottom:none}
+.hicon{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:19px}
+.hinfo{flex:1;min-width:0}
+.hname{font-size:14px;font-weight:600}
+.hstreak{font-size:11px;color:var(--text3);margin-top:1px}
+.hdots{display:flex;gap:4px;margin-top:5px}
+.hdot{width:8px;height:8px;border-radius:50%;background:var(--bg5)}
+.hdot.dn{background:var(--green)}
+.hdot.td{border:2px solid var(--a2);background:transparent}
+.htoggle{width:44px;height:25px;border-radius:20px;cursor:pointer;border:none;position:relative;flex-shrink:0;transition:.25s;background:var(--bg5)}
+.htoggle::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--text3);transition:.25s}
+.htoggle.on{background:var(--green)}
+.htoggle.on::after{left:22px;background:#051210}
+
+.sch-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s}
+.sch-row:last-child{border-bottom:none}
+.sch-time{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--a2);min-width:50px;padding-top:2px}
+.sch-line{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:6px}
+.sch-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--a);flex-shrink:0;transition:.2s}
+.sch-row.sd .sch-dot{background:var(--green);border-color:var(--green)}
+.sch-row.sd .sch-time{color:var(--text3)}
+.sch-vline{width:2px;flex:1;min-height:16px;background:var(--border);border-radius:1px}
+.sch-content{flex:1;min-width:0}
+.sch-name{font-size:14px;font-weight:600}
+.sch-row.sd .sch-name{text-decoration:line-through;color:var(--text3)}
+.sch-desc{font-size:12px;color:var(--text3);margin-top:1px}
+
+.note-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.75rem;cursor:pointer;transition:.2s}
+.note-card:hover{border-color:var(--border2)}
+.note-t{font-size:14px;font-weight:600;margin-bottom:3px}
+.note-p{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* POMODORO */
+.pomo-wrap{text-align:center;padding:1.5rem 0}
+.pomo-ring{position:relative;width:175px;height:175px;margin:0 auto 1.5rem}
+.pomo-ring svg{transform:rotate(-90deg)}
+.p-bg{fill:none;stroke:var(--bg5);stroke-width:10}
+.p-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.pomo-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-n{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:600;letter-spacing:-2px}
+.pomo-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+.pomo-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pomo-mode{display:flex;gap:6px;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.mode-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:none;color:var(--text2);font-size:12px;font-family:'Outfit',sans-serif;cursor:pointer;transition:.2s}
+.mode-btn.active{background:rgba(108,99,255,.2);border-color:var(--a);color:var(--a2)}
+.pomo-dots-wrap{display:flex;gap:8px;justify-content:center;margin-top:1rem}
+.p-dot{width:12px;height:12px;border-radius:50%;background:var(--bg5);transition:.2s}
+.p-dot.dn{background:var(--a2)}
+
+/* MATÉRIAS */
+.subj-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+.subj-hd{display:flex;align-items:center;gap:10px;margin-bottom:.8rem}
+.subj-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:rgba(108,99,255,.15)}
+.subj-name{font-size:15px;font-weight:700}
+.subj-meta{font-size:11px;color:var(--text3)}
+.topic-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.topic-row:last-child{border-bottom:none}
+.t-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--border2);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s}
+.t-check.on{background:var(--a);border-color:var(--a)}
+.t-check.on::after{content:'✓';color:#fff;font-size:10px;font-weight:800}
+.t-name{flex:1;font-size:13px;cursor:pointer}
+.t-name.done{text-decoration:line-through;color:var(--text3)}
+
+/* REVISÕES */
+.rev-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+
+/* HISTÓRICO */
+.slog-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.slog-row:last-child{border-bottom:none}
+.slog-mat{font-size:13px;font-weight:600;flex:1}
+.slog-dur{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--a2)}
+.slog-date{font-size:11px;color:var(--text3)}
+
+/* INPUTS */
+.add-bar{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap}
+.inp{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;padding:10px 13px;outline:none;transition:.2s}
+.inp:focus{border-color:var(--a)}
+.inp::placeholder{color:var(--text3)}
+.inp-fl{flex:1;min-width:100px}
+.sel{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;padding:10px 11px;outline:none;cursor:pointer;transition:.2s}
+.sel:focus{border-color:var(--a)}
+.sel option{background:var(--bg3)}
+
+.btn{background:var(--a);color:#fff;border:none;border-radius:var(--rsm);padding:10px 18px;font-size:14px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{background:#5a52e0;transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-xs{padding:5px 10px;font-size:12px}
+.btn-gh{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--rsm);padding:7px 14px;font-size:13px;cursor:pointer;transition:.2s}
+.btn-gh:hover{border-color:var(--a);color:var(--a2)}
+.btn-gr{background:rgba(45,212,191,.15);color:var(--green);border:1px solid rgba(45,212,191,.2);border-radius:var(--rsm);padding:7px 14px;font-size:13px;cursor:pointer;transition:.2s}
+.btn-gr:hover{background:rgba(45,212,191,.25)}
+
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:500px;padding:1.5rem;max-height:92vh;overflow-y:auto}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:1.25rem}
+.fg{margin-bottom:.85rem}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.5px;margin-bottom:5px}
+.fg .inp,.fg .sel,.fg textarea{width:100%}
+.fg textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;padding:10px 12px;resize:vertical;min-height:100px;outline:none;transition:.2s}
+.fg textarea:focus{border-color:var(--a)}
+.fg textarea::placeholder{color:var(--text3)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.2rem}
+
+.hmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:.5rem}
+.hcell{aspect-ratio:1;border-radius:4px;background:var(--bg5)}
+.hcell.l1{background:rgba(45,212,191,.2)}.hcell.l2{background:rgba(45,212,191,.45)}.hcell.l3{background:rgba(45,212,191,.8)}
+.hcell.tc{outline:2px solid var(--a2);outline-offset:1px}
+
+.empty{text-align:center;padding:2rem 1rem;color:var(--text3);font-size:13px}
+.empty-i{font-size:34px;margin-bottom:.5rem;opacity:.35}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.row-bw{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row-c{display:flex;align-items:center;gap:8px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+input[type=time],input[type=date]{color-scheme:dark}
+input[type=time]::-webkit-calendar-picker-indicator,
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.4)}
+
+.session-active{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(248,113,113,.12);color:var(--red);font-size:11px;font-weight:600;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+@media(max-width:767px){
+  .sidebar{display:none}
+  .bottom-nav{display:block}
+  main{margin-left:0;padding:1.25rem .9rem 5.5rem}
+  .g4{grid-template-columns:1fr 1fr}
+  .ph h1{font-size:22px}
+  .pomo-ring{width:155px;height:155px}
+  .pomo-n{font-size:30px}
+  .g2{grid-template-columns:1fr}
+}
+@media(min-width:768px){.overlay{align-items:center}.modal{border-radius:var(--r)}}
+@media(min-width:768px) and (max-width:1100px){.sidebar{width:190px}main{margin-left:190px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">FOCO<span>rotina & estudos</span></div>
+  <div class="nav-sec">Principal</div>
+  <button class="nav-item active" onclick="go('dashboard')" id="ni-dashboard"><span class="ni">◉</span>Início</button>
+  <button class="nav-item" onclick="go('tarefas')" id="ni-tarefas"><span class="ni">✓</span>Tarefas</button>
+  <button class="nav-item" onclick="go('habitos')" id="ni-habitos"><span class="ni">◈</span>Hábitos</button>
+  <button class="nav-item" onclick="go('rotina')" id="ni-rotina"><span class="ni">◷</span>Rotina</button>
+  <button class="nav-item" onclick="go('notas')" id="ni-notas"><span class="ni">✎</span>Notas</button>
+  <div class="nav-sec">Estudos</div>
+  <button class="nav-item" onclick="go('pomodoro')" id="ni-pomodoro"><span class="ni">⏱</span>Pomodoro</button>
+  <button class="nav-item" onclick="go('materias')" id="ni-materias"><span class="ni">📚</span>Matérias</button>
+  <button class="nav-item" onclick="go('revisoes')" id="ni-revisoes"><span class="ni">🔁</span>Revisões</button>
+  <button class="nav-item" onclick="go('estlog')" id="ni-estlog"><span class="ni">📊</span>Histórico</button>
+</aside>
+
+<nav class="bottom-nav">
+  <div class="bnav">
+    <button class="bnav-btn active" onclick="go('dashboard')" id="bi-dashboard"><span class="bi">◉</span>Início</button>
+    <button class="bnav-btn" onclick="go('tarefas')" id="bi-tarefas"><span class="bi">✓</span>Tarefas</button>
+    <button class="bnav-btn" onclick="go('pomodoro')" id="bi-pomodoro"><span class="bi">⏱</span>Foco</button>
+    <button class="bnav-btn" onclick="go('materias')" id="bi-materias"><span class="bi">📚</span>Matérias</button>
+    <button class="bnav-btn" onclick="go('habitos')" id="bi-habitos"><span class="bi">◈</span>Hábitos</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="s-dashboard" class="active">
+  <div class="ph">
+    <div class="ph-meta"><span class="badge bg-pu" id="d-date">◆ hoje</span><span id="d-ses"></span></div>
+    <h1 id="d-greet">Bom dia! 👋</h1>
+    <p id="d-sub">Sua central de produtividade</p>
+  </div>
+  <div class="mot"><div class="mot-q" id="mot-q">"A disciplina é a ponte entre objetivos e conquistas."</div><div class="mot-a" id="mot-a">— Jim Rohn</div></div>
+  <div class="g4" style="margin-bottom:1rem">
+    <div class="stat sg"><div class="stat-n" id="ds-t">0</div><div class="stat-l">tarefas feitas</div></div>
+    <div class="stat sa"><div class="stat-n" id="ds-h">0</div><div class="stat-l">hábitos feitos</div></div>
+    <div class="stat sam"><div class="stat-n" id="ds-s">0m</div><div class="stat-l">estudo hoje</div></div>
+    <div class="stat sb"><div class="stat-n" id="ds-str">0🔥</div><div class="stat-l">dias seguidos</div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Progresso do dia</div><span class="badge bg-gr" id="d-pct">0%</span></div>
+    <div style="margin-bottom:.8rem"><div class="row-bw" style="font-size:12px;color:var(--text2);margin-bottom:4px"><span>Tarefas</span><span id="d-tl">0/0</span></div><div class="pb-wrap"><div class="pb-fill pb-a" id="d-tp" style="width:0%"></div></div></div>
+    <div style="margin-bottom:.8rem"><div class="row-bw" style="font-size:12px;color:var(--text2);margin-bottom:4px"><span>Hábitos</span><span id="d-hl">0/0</span></div><div class="pb-wrap"><div class="pb-fill pb-g" id="d-hp" style="width:0%"></div></div></div>
+    <div><div class="row-bw" style="font-size:12px;color:var(--text2);margin-bottom:4px"><span>Tópicos estudados</span><span id="d-sl">0/0</span></div><div class="pb-wrap"><div class="pb-fill pb-am" id="d-sp" style="width:0%"></div></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-hd"><div class="card-title">Tarefas pendentes</div></div><div id="d-tasks"></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Próximos na rotina</div></div><div id="d-sched"></div></div>
+  </div>
+  <div class="card"><div class="card-hd"><div class="card-title">Revisões pendentes</div></div><div id="d-revs"></div></div>
+</section>
+
+<!-- TAREFAS -->
+<section id="s-tarefas">
+  <div class="ph"><h1>Tarefas</h1><p>Organize o que precisa fazer hoje</p></div>
+  <div class="add-bar">
+    <input class="inp inp-fl" id="t-inp" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter')addTask()">
+    <select class="sel" id="t-pri"><option value="baixa">🟢 Baixa</option><option value="media" selected>🟡 Média</option><option value="alta">🔴 Alta</option></select>
+    <select class="sel" id="t-cat"><option value="geral">Geral</option><option value="estudo">📚 Estudo</option><option value="trabalho">💼 Trabalho</option><option value="pessoal">👤 Pessoal</option></select>
+    <button class="btn btn-sm" onclick="addTask()">+ Add</button>
+  </div>
+  <div class="card"><div class="card-hd"><div class="card-title">Pendentes</div><span class="badge bg-pu" id="t-cnt">0</span></div><div id="t-pend"></div></div>
+  <div class="card"><div class="card-hd"><div class="card-title">Concluídas</div><button class="btn-gh btn-xs" onclick="clearDone()">Limpar</button></div><div id="t-done"></div></div>
+</section>
+
+<!-- HÁBITOS -->
+<section id="s-habitos">
+  <div class="ph"><h1>Hábitos</h1><p>Construa consistência dia a dia</p></div>
+  <div class="card"><div class="card-hd"><div class="card-title">Hoje</div><button class="btn btn-sm" onclick="openM('hm')">+ Novo</button></div><div id="hab-list"></div></div>
+  <div class="card"><div class="card-hd"><div class="card-title">Mapa — últimos 35 dias</div></div><div id="hab-hmap"></div></div>
+</section>
+
+<!-- ROTINA -->
+<section id="s-rotina">
+  <div class="ph"><h1>Rotina</h1><p>Horários fixos do seu dia</p></div>
+  <div style="text-align:right;margin-bottom:.75rem"><button class="btn btn-sm" onclick="openM('sm')">+ Adicionar</button></div>
+  <div class="card"><div id="sch-list"></div></div>
+</section>
+
+<!-- NOTAS -->
+<section id="s-notas">
+  <div class="ph"><h1>Notas</h1><p>Capture seus pensamentos e anotações de estudo</p></div>
+  <div class="add-bar">
+    <input class="inp inp-fl" id="n-ti" placeholder="Título da nota...">
+    <button class="btn btn-sm" onclick="openNoteM()">+ Nova nota</button>
+  </div>
+  <div id="notes-list"></div>
+</section>
+
+<!-- POMODORO -->
+<section id="s-pomodoro">
+  <div class="ph"><h1>Pomodoro</h1><p>Técnica de foco para estudar melhor</p></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Temporizador</div></div>
+      <div class="pomo-mode">
+        <button class="mode-btn active" onclick="setMode('foco',25,this)">🎯 Foco 25min</button>
+        <button class="mode-btn" onclick="setMode('curta',5,this)">☕ Pausa 5min</button>
+        <button class="mode-btn" onclick="setMode('longa',15,this)">🛋 Pausa 15min</button>
+      </div>
+      <div class="pomo-wrap">
+        <div class="pomo-ring">
+          <svg width="175" height="175" viewBox="0 0 175 175">
+            <circle class="p-bg" cx="87.5" cy="87.5" r="77"/>
+            <circle class="p-fill" id="p-arc" cx="87.5" cy="87.5" r="77" stroke="var(--a2)" stroke-dasharray="483.8" stroke-dashoffset="0"/>
+          </svg>
+          <div class="pomo-time"><div class="pomo-n" id="p-disp">25:00</div><div class="pomo-lbl" id="p-lbl">Foco</div></div>
+        </div>
+        <div class="pomo-btns">
+          <button class="btn btn-sm" id="p-btn" onclick="togglePomo()">▶ Iniciar</button>
+          <button class="btn-gh btn-sm" onclick="resetPomo()">↺ Reset</button>
+        </div>
+        <div class="pomo-dots-wrap" id="p-dots"></div>
+        <div style="margin-top:1rem;font-size:12px;color:var(--text3)">Sessões hoje: <span class="mono" id="p-sess" style="color:var(--a2)">0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Sessão atual</div></div>
+      <div class="fg"><label>Matéria</label>
+        <select class="sel" id="p-mat" style="width:100%">
+          <option value="">— Selecionar —</option>
+          <option>Matemática</option><option>Física</option><option>Química</option>
+          <option>Programação</option><option>Português</option><option>História</option>
+          <option>Geografia</option><option>Biologia</option><option>Inglês</option><option>Outros</option>
+        </select>
+      </div>
+      <div class="fg"><label>Tópico estudado</label><input class="inp" id="p-topic" placeholder="Ex: Funções quadráticas..." style="width:100%"></div>
+      <div class="divider"></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:.5rem">Meta de sessões hoje</div>
+      <div class="row-bw" style="margin-bottom:.5rem"><span style="font-size:13px">Meta</span><span class="mono" style="font-size:14px;color:var(--a2)" id="p-goal-d">4 sessões</span></div>
+      <input type="range" min="1" max="12" value="4" id="p-goal" oninput="document.getElementById('p-goal-d').textContent=this.value+' sessões';renderPDots()" style="width:100%">
+    </div>
+  </div>
+  <div class="card"><div class="card-hd"><div class="card-title">Últimas sessões</div></div><div id="p-log"></div></div>
+</section>
+
+<!-- MATÉRIAS -->
+<section id="s-materias">
+  <div class="ph"><h1>Matérias & Tópicos</h1><p>Controle o que você já estudou</p></div>
+  <div style="text-align:right;margin-bottom:.75rem"><button class="btn btn-sm" onclick="openM('mm')">+ Matéria</button></div>
+  <div id="mat-list"><div class="empty"><div class="empty-i">📚</div>Adicione suas matérias!</div></div>
+</section>
+
+<!-- REVISÕES -->
+<section id="s-revisoes">
+  <div class="ph"><h1>Revisões Espaçadas</h1><p>Revisões agendadas automaticamente para fixar o conteúdo</p></div>
+  <div class="card" style="background:rgba(251,191,36,.05);border-color:rgba(251,191,36,.15);margin-bottom:1.25rem">
+    <div style="font-size:13px;color:var(--text2);line-height:1.8"><strong style="color:var(--amber)">Como funciona:</strong> Ao marcar um tópico como estudado, revisões são agendadas em <strong style="color:var(--text)">1 → 3 → 7 → 14 → 30 dias</strong>, criando memória de longo prazo automaticamente.</div>
+  </div>
+  <div id="rev-late"></div>
+  <div id="rev-today"></div>
+  <div id="rev-next"></div>
+</section>
+
+<!-- HISTÓRICO -->
+<section id="s-estlog">
+  <div class="ph"><h1>Histórico de Estudo</h1><p>Veja sua evolução ao longo do tempo</p></div>
+  <div class="g4" style="margin-bottom:1rem">
+    <div class="stat sg"><div class="stat-n" id="el-tot">0h</div><div class="stat-l">total estudado</div></div>
+    <div class="stat sa"><div class="stat-n" id="el-wk">0h</div><div class="stat-l">esta semana</div></div>
+    <div class="stat sam"><div class="stat-n" id="el-ss">0</div><div class="stat-l">sessões totais</div></div>
+    <div class="stat sb"><div class="stat-n" id="el-tp">0</div><div class="stat-l">tópicos feitos</div></div>
+  </div>
+  <div class="card"><div class="card-hd"><div class="card-title">Tempo por matéria</div></div><div id="el-mat"></div></div>
+  <div class="card"><div class="card-hd"><div class="card-title">Todas as sessões</div></div><div id="el-all"></div></div>
+</section>
+</main>
+
+<!-- MODAL HÁBITO -->
+<div class="overlay" id="hm"><div class="modal">
+  <h2>Novo Hábito</h2>
+  <div class="fg"><label>Nome</label><input class="inp" id="hm-n" placeholder="Ex: Beber 2L de água, Estudar 2h..."></div>
+  <div class="fg"><label>Ícone (emoji)</label><input class="inp" id="hm-i" placeholder="💧" maxlength="2" style="max-width:70px"></div>
+  <div class="fg"><label>Cor</label><select class="sel" id="hm-c"><option value="blue">Azul</option><option value="green">Verde</option><option value="amber">Âmbar</option><option value="red">Vermelho</option><option value="purple">Roxo</option><option value="pink">Rosa</option></select></div>
+  <div class="modal-actions"><button class="btn-gh" onclick="closeM('hm')">Cancelar</button><button class="btn" onclick="addHabit()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL ROTINA -->
+<div class="overlay" id="sm"><div class="modal">
+  <h2>Novo Item de Rotina</h2>
+  <div class="fg"><label>Horário</label><input class="inp" type="time" id="sm-t" value="07:00" style="width:100%"></div>
+  <div class="fg"><label>Atividade</label><input class="inp" id="sm-n" placeholder="Ex: Estudar, Almoço, Academia..." style="width:100%"></div>
+  <div class="fg"><label>Descrição (opcional)</label><input class="inp" id="sm-d" placeholder="Detalhes..." style="width:100%"></div>
+  <div class="fg"><label>Categoria</label><select class="sel" id="sm-c" style="width:100%"><option value="saude">💪 Saúde</option><option value="trabalho">📚 Estudo/Trabalho</option><option value="alimentacao">🍽 Alimentação</option><option value="pessoal">👤 Pessoal</option><option value="lazer">🎮 Lazer</option></select></div>
+  <div class="modal-actions"><button class="btn-gh" onclick="closeM('sm')">Cancelar</button><button class="btn" onclick="addSched()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL NOTA -->
+<div class="overlay" id="nm"><div class="modal">
+  <h2 id="nm-title">Nova Nota</h2>
+  <div class="fg"><label>Título</label><input class="inp" id="nm-t" placeholder="Título" style="width:100%"></div>
+  <div class="fg"><label>Conteúdo</label><textarea id="nm-b" placeholder="Escreva aqui... Fórmulas, conceitos, resumos..."></textarea></div>
+  <div class="fg"><label>Tag</label><select class="sel" id="nm-tag" style="width:100%"><option value="geral">📌 Geral</option><option value="mat">➗ Matemática</option><option value="fis">⚡ Física</option><option value="qui">🧪 Química</option><option value="prog">💻 Programação</option><option value="enem">📝 ENEM/Vestibular</option><option value="conc">🏛 Concurso</option><option value="ideia">💡 Ideia</option></select></div>
+  <div class="modal-actions"><button class="btn-gh" onclick="closeM('nm')">Cancelar</button><button class="btn" onclick="saveNote()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL MATÉRIA -->
+<div class="overlay" id="mm"><div class="modal">
+  <h2>Nova Matéria</h2>
+  <div class="fg"><label>Matéria</label><select class="sel" id="mm-n" style="width:100%"><option>Matemática</option><option>Física</option><option>Química</option><option>Programação</option><option>Português</option><option>História</option><option>Geografia</option><option>Biologia</option><option>Inglês</option><option>Outra</option></select></div>
+  <div class="fg"><label>Meta de horas/semana</label><input class="inp" type="number" id="mm-m" value="5" min="1" max="40" style="width:100%"></div>
+  <div class="modal-actions"><button class="btn-gh" onclick="closeM('mm')">Cancelar</button><button class="btn" onclick="addMateria()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL TÓPICO -->
+<div class="overlay" id="tm"><div class="modal">
+  <h2>Novo Tópico</h2>
+  <input type="hidden" id="tm-mid">
+  <div class="fg"><label>Nome do tópico</label><input class="inp" id="tm-n" placeholder="Ex: Funções quadráticas, Lei de Ohm..." style="width:100%"></div>
+  <div class="fg"><label>Dificuldade</label><select class="sel" id="tm-d" style="width:100%"><option value="facil">😊 Fácil</option><option value="medio" selected>😐 Médio</option><option value="dificil">😰 Difícil</option></select></div>
+  <div class="modal-actions"><button class="btn-gh" onclick="closeM('tm')">Cancelar</button><button class="btn" onclick="addTopic()">Salvar</button></div>
+</div></div>
+
+<script>
+// ══════════════════════════════════════
+// STATE & PERSISTENCE
+// ══════════════════════════════════════
+let S={tasks:[],habits:[],schedule:[],notes:[],materias:[],pomoLog:[],hLogs:{},sLogs:{},editNote:null};
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const today=()=>new Date().toISOString().split('T')[0];
+const pad=n=>String(n).padStart(2,'0');
+const addDays=(ds,n)=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().split('T')[0]};
+const fmtMin=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60)+'m':''):m+'m';
+function save(){try{localStorage.setItem('foco_v4',JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem('foco_v4');if(r)S={...S,...JSON.parse(r)}}catch(e){}}
+function fmtDate(d){return['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+', '+d.getDate()+' de '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()]}
+
+const QUOTES=[
+  {q:'"A disciplina é a ponte entre objetivos e conquistas."',a:'— Jim Rohn'},
+  {q:'"O sucesso é a soma de pequenos esforços repetidos dia após dia."',a:'— R. Collier'},
+  {q:'"Você não precisa ser incrível para começar, mas precisa começar para ser incrível."',a:'— Zig Ziglar'},
+  {q:'"A matemática é a linguagem em que o universo está escrito."',a:'— Galileu Galilei'},
+  {q:'"Não existe caminho para a disciplina — a disciplina é o caminho."',a:'— Anônimo'},
+  {q:'"Estude não para passar nas provas, mas para dominar o conhecimento."',a:'— Anônimo'},
+  {q:'"Cada questão resolvida é uma batalha vencida."',a:'— Anônimo'},
+  {q:'"O foco é a chave que abre qualquer porta do conhecimento."',a:'— Anônimo'},
+  {q:'"Consistência bate talento quando o talento não é consistente."',a:'— Anônimo'},
+];
+const HCL={blue:'rgba(96,165,250,.15)',green:'rgba(45,212,191,.15)',amber:'rgba(251,191,36,.15)',red:'rgba(248,113,113,.15)',purple:'rgba(108,99,255,.15)',pink:'rgba(244,114,182,.15)'};
+const HCT={blue:'var(--blue)',green:'var(--green)',amber:'var(--amber)',red:'var(--red)',purple:'var(--a2)',pink:'var(--pink)'};
+const MICO={Matemática:'➗',Física:'⚡',Química:'🧪',Programação:'💻',Português:'📝',História:'📜',Geografia:'🌎',Biologia:'🌿',Inglês:'🇬🇧',Outra:'📗'};
+const CATBG={saude:'bg-gr',trabalho:'bg-bl',alimentacao:'bg-am',pessoal:'bg-pu',lazer:'bg-pk'};
+const CATLN={saude:'💪 Saúde',trabalho:'📚 Estudo',alimentacao:'🍽 Alimentação',pessoal:'👤 Pessoal',lazer:'🎮 Lazer'};
+const NTAG={geral:'📌',mat:'➗',fis:'⚡',qui:'🧪',prog:'💻',enem:'📝',conc:'🏛',ideia:'💡'};
+const REV_INT=[1,3,7,14,30];
+
+// ══════════════════════════════════════
+// POMODORO STATE
+// ══════════════════════════════════════
+let pomo={mode:'foco',total:25*60,left:25*60,running:false,timer:null,sessToday:0};
+const CIRC=2*Math.PI*77;
+
+// ══════════════════════════════════════
+// NAV
+// ══════════════════════════════════════
+function go(name){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item,.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  ['ni-','bi-'].forEach(p=>{const el=document.getElementById(p+name);if(el)el.classList.add('active');});
+  renderAll();
+}
+
+// ══════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════
+function renderAll(){rDash();rTasks();rHabits();rSched();rNotes();rMat();rRevs();rEstLog();rPomoLog();}
+
+// ── DASHBOARD ──
+function rDash(){
+  const now=new Date(),td=today();
+  document.getElementById('d-date').textContent='◆ '+fmtDate(now);
+  const h=now.getHours();
+  document.getElementById('d-greet').textContent=h<12?'Bom dia! 🌅':h<18?'Boa tarde! ☀️':'Boa noite! 🌙';
+  const logs=S.hLogs[td]||{};
+  const tasksT=S.tasks.filter(t=>t.date===td||!t.date);
+  const tdone=tasksT.filter(t=>t.done).length;
+  const hdone=S.habits.filter(h=>logs[h.id]).length;
+  const studyMins=S.pomoLog.filter(p=>p.date===td&&p.mode==='foco').reduce((a,p)=>a+p.mins,0);
+  document.getElementById('ds-t').textContent=tdone;
+  document.getElementById('ds-h').textContent=hdone;
+  document.getElementById('ds-s').textContent=fmtMin(studyMins);
+  document.getElementById('ds-str').textContent=calcStreak()+'🔥';
+  const tp=tasksT.length?Math.round(tdone/tasksT.length*100):0;
+  const hp=S.habits.length?Math.round(hdone/S.habits.length*100):0;
+  const allT=S.materias.flatMap(m=>m.topics||[]);
+  const doneT=allT.filter(t=>t.done).length;
+  const sp=allT.length?Math.round(doneT/allT.length*100):0;
+  document.getElementById('d-tp').style.width=tp+'%';document.getElementById('d-tl').textContent=tdone+'/'+tasksT.length;
+  document.getElementById('d-hp').style.width=hp+'%';document.getElementById('d-hl').textContent=hdone+'/'+S.habits.length;
+  document.getElementById('d-sp').style.width=sp+'%';document.getElementById('d-sl').textContent=doneT+'/'+allT.length;
+  const ov=Math.round((tp+hp+sp)/3);
+  const pc=document.getElementById('d-pct');pc.textContent=ov+'%';pc.className='badge '+(ov>=80?'bg-gr':ov>=40?'bg-am':'bg-re');
+  const pend=S.tasks.filter(t=>!t.done&&(t.date===td||!t.date)).slice(0,4);
+  const dte=document.getElementById('d-tasks');
+  dte.innerHTML=pend.length?pend.map(t=>`<div class="task-row"><div class="tdot ${t.priority||'media'}"></div><div class="ttext" style="font-size:13px">${esc(t.text)}</div></div>`).join(''):'<div class="empty" style="padding:.75rem 0;font-size:12px">Tudo em dia! ✓</div>';
+  const nowt=pad(now.getHours())+':'+pad(now.getMinutes());
+  const up=[...S.schedule].sort((a,b)=>a.time.localeCompare(b.time)).filter(s=>s.time>=nowt).slice(0,3);
+  const dse=document.getElementById('d-sched');
+  dse.innerHTML=up.length?up.map(s=>`<div class="task-row"><span class="mono" style="font-size:12px;color:var(--a2);min-width:44px">${s.time}</span><span style="font-size:13px">${esc(s.name)}</span></div>`).join(''):'<div class="empty" style="padding:.75rem 0;font-size:12px">Rotina em dia!</div>';
+  const revDue=getRevsDue().slice(0,4);
+  const dre=document.getElementById('d-revs');
+  dre.innerHTML=revDue.length?revDue.map(r=>`<div class="task-row"><span class="badge ${r.date<=td?'bg-re':'bg-am'}" style="font-size:10px">${r.date<=td?'HOJE':'BREVE'}</span><span style="font-size:13px;flex:1">${esc(r.tn)} <span style="color:var(--text3)">— ${esc(r.mn)}</span></span></div>`).join(''):'<div class="empty" style="padding:.75rem 0;font-size:12px">Sem revisões pendentes 🎉</div>';
+  const qi=now.getDate()%QUOTES.length;
+  document.getElementById('mot-q').textContent=QUOTES[qi].q;
+  document.getElementById('mot-a').textContent=QUOTES[qi].a;
+  document.getElementById('d-ses').innerHTML=pomo.running?'<span class="session-active">⏱ Sessão ativa</span>':'';
+}
+
+// ── TASKS ──
+function addTask(){const inp=document.getElementById('t-inp'),tx=inp.value.trim();if(!tx)return;S.tasks.push({id:uid(),text:tx,priority:document.getElementById('t-pri').value,cat:document.getElementById('t-cat').value,done:false,date:today()});inp.value='';save();renderAll();}
+function toggleTask(id){const t=S.tasks.find(t=>t.id===id);if(t){t.done=!t.done;save();renderAll();}}
+function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);save();renderAll();}
+function clearDone(){const td=today();S.tasks=S.tasks.filter(t=>!(t.done&&(t.date===td||!t.date)));save();renderAll();}
+function tHTML(t){return`<div class="task-row"><div class="tdot ${t.priority||'media'}"></div><div class="tcheck ${t.done?'on':''}" onclick="toggleTask('${t.id}')"></div><div class="ttext ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${esc(t.text)}<div class="tmeta">${t.priority==='alta'?'🔴 Alta':t.priority==='media'?'🟡 Média':'🟢 Baixa'} · ${esc(t.cat||'Geral')}</div></div><button class="tdel" onclick="delTask('${t.id}')">✕</button></div>`;}
+function rTasks(){
+  const td=today();
+  const pend=S.tasks.filter(t=>!t.done&&(t.date===td||!t.date));
+  const done=S.tasks.filter(t=>t.done&&(t.date===td||!t.date));
+  document.getElementById('t-cnt').textContent=pend.length;
+  document.getElementById('t-pend').innerHTML=pend.length?pend.map(tHTML).join(''):'<div class="empty"><div class="empty-i">✓</div>Sem pendências!</div>';
+  document.getElementById('t-done').innerHTML=done.length?done.map(tHTML).join(''):'<div style="padding:.5rem 0;font-size:12px;color:var(--text3)">Nenhuma concluída</div>';
+}
+
+// ── HABITS ──
+function addHabit(){const n=document.getElementById('hm-n').value.trim();if(!n)return;S.habits.push({id:uid(),name:n,icon:document.getElementById('hm-i').value||'◈',color:document.getElementById('hm-c').value});document.getElementById('hm-n').value='';closeM('hm');save();renderAll();}
+function toggleHabit(id){const td=today();if(!S.hLogs[td])S.hLogs[td]={};S.hLogs[td][id]=!S.hLogs[td][id];save();renderAll();}
+function delHabit(id){S.habits=S.habits.filter(h=>h.id!==id);save();renderAll();}
+function habStreak(id){let c=0,d=new Date();while(c<366){const ds=d.toISOString().split('T')[0];if((S.hLogs[ds]||{})[id]){c++;d.setDate(d.getDate()-1);}else break;}return c;}
+function calcStreak(){if(!S.habits.length)return 0;let s=0,d=new Date();while(s<366){const ds=d.toISOString().split('T')[0];const lg=S.hLogs[ds]||{};if(S.habits.filter(h=>lg[h.id]).length>=Math.ceil(S.habits.length/2)){s++;d.setDate(d.getDate()-1);}else break;}return s;}
+function rHabits(){
+  const td=today(),logs=S.hLogs[td]||{};
+  const el=document.getElementById('hab-list');
+  if(!S.habits.length){el.innerHTML='<div class="empty"><div class="empty-i">◈</div>Adicione seus hábitos!</div>';document.getElementById('hab-hmap').innerHTML='';return;}
+  el.innerHTML=S.habits.map(h=>{
+    const dn=!!logs[h.id];
+    const dots=Array.from({length:7},(_,i)=>{const dd=new Date();dd.setDate(dd.getDate()-6+i);const ds=dd.toISOString().split('T')[0];const isT=ds===td;return`<div class="hdot ${isT?'td':''} ${!isT&&(S.hLogs[ds]||{})[h.id]?'dn':''}"></div>`;}).join('');
+    return`<div class="habit-row"><div class="hicon" style="background:${HCL[h.color]||HCL.blue};color:${HCT[h.color]||HCT.blue}">${h.icon}</div><div class="hinfo"><div class="hname">${esc(h.name)}</div><div class="hstreak">🔥 ${habStreak(h.id)} dias</div><div class="hdots">${dots}</div></div><button class="htoggle ${dn?'on':''}" onclick="toggleHabit('${h.id}')"></button><button class="tdel" onclick="delHabit('${h.id}')">✕</button></div>`;
+  }).join('');
+  const tot=S.habits.length;
+  document.getElementById('hab-hmap').innerHTML='<div class="hmap">'+Array.from({length:35},(_,i)=>{const d=new Date();d.setDate(d.getDate()-34+i);const ds=d.toISOString().split('T')[0];const cnt=S.habits.filter(h=>(S.hLogs[ds]||{})[h.id]).length;const p=tot?cnt/tot:0;return`<div class="hcell ${p===0?'':p<0.4?'l1':p<0.7?'l2':'l3'} ${ds===td?'tc':''}" title="${ds}"></div>`;}).join('')+'</div>';
+}
+
+// ── SCHEDULE ──
+function addSched(){const n=document.getElementById('sm-n').value.trim(),t=document.getElementById('sm-t').value;if(!n||!t)return;S.schedule.push({id:uid(),time:t,name:n,desc:document.getElementById('sm-d').value.trim(),cat:document.getElementById('sm-c').value});document.getElementById('sm-n').value='';closeM('sm');save();renderAll();}
+function toggleSched(id){const td=today();if(!S.sLogs[td])S.sLogs[td]={};S.sLogs[td][id]=!S.sLogs[td][id];save();renderAll();}
+function delSched(id){S.schedule=S.schedule.filter(s=>s.id!==id);save();renderAll();}
+function rSched(){
+  const td=today(),sl=S.sLogs[td]||{};
+  const sorted=[...S.schedule].sort((a,b)=>a.time.localeCompare(b.time));
+  const el=document.getElementById('sch-list');
+  if(!sorted.length){el.innerHTML='<div class="empty"><div class="empty-i">◷</div>Adicione sua rotina diária</div>';return;}
+  el.innerHTML=sorted.map((s,i)=>`<div class="sch-row ${sl[s.id]?'sd':''}" onclick="toggleSched('${s.id}')"><div class="sch-time">${s.time}</div><div class="sch-line"><div class="sch-dot"></div>${i<sorted.length-1?'<div class="sch-vline"></div>':''}</div><div class="sch-content"><div class="sch-name">${esc(s.name)}</div>${s.desc?`<div class="sch-desc">${esc(s.desc)}</div>`:''}<span class="badge ${CATBG[s.cat]||'bg-pu'}" style="margin-top:4px;font-size:10px">${CATLN[s.cat]||s.cat}</span></div><button class="tdel" onclick="event.stopPropagation();delSched('${s.id}')">✕</button></div>`).join('');
+}
+
+// ── NOTES ──
+function openNoteM(id){
+  S.editNote=id||null;
+  if(id){const n=S.notes.find(n=>n.id===id);document.getElementById('nm-t').value=n.title||'';document.getElementById('nm-b').value=n.body||'';document.getElementById('nm-tag').value=n.tag||'geral';document.getElementById('nm-title').textContent='Editar Nota';}
+  else{document.getElementById('nm-t').value=document.getElementById('n-ti').value;document.getElementById('nm-b').value='';document.getElementById('nm-title').textContent='Nova Nota';}
+  openM('nm');setTimeout(()=>document.getElementById('nm-b').focus(),200);
+}
+function saveNote(){
+  const t=document.getElementById('nm-t').value.trim(),b=document.getElementById('nm-b').value.trim();
+  if(!t&&!b)return;
+  const ds=new Date().toLocaleDateString('pt-BR'),tag=document.getElementById('nm-tag').value;
+  if(S.editNote){const n=S.notes.find(n=>n.id===S.editNote);if(n){n.title=t;n.body=b;n.updated=ds;n.tag=tag;}}
+  else S.notes.push({id:uid(),title:t,body:b,tag,created:ds});
+  document.getElementById('n-ti').value='';S.editNote=null;closeM('nm');save();renderAll();
+}
+function delNote(id){S.notes=S.notes.filter(n=>n.id!==id);save();renderAll();}
+function rNotes(){
+  const el=document.getElementById('notes-list');
+  if(!S.notes.length){el.innerHTML='<div class="empty"><div class="empty-i">✎</div>Nenhuma nota ainda</div>';return;}
+  el.innerHTML=[...S.notes].reverse().map(n=>`<div class="note-card" onclick="openNoteM('${n.id}')"><div class="row-bw"><div class="note-t">${esc(n.title||'Sem título')}</div><span style="font-size:16px">${NTAG[n.tag]||'📌'}</span></div><div class="note-p">${esc(n.body||'...')}</div><div class="row-bw" style="margin-top:7px"><span style="font-size:10px;color:var(--text3)">${n.updated||n.created||''}</span><button class="tdel" onclick="event.stopPropagation();delNote('${n.id}')">✕</button></div></div>`).join('');
+}
+
+// ── MATÉRIAS ──
+function addMateria(){
+  const n=document.getElementById('mm-n').value,m=parseInt(document.getElementById('mm-m').value)||5;
+  if(S.materias.find(x=>x.name===n)){closeM('mm');return;}
+  S.materias.push({id:uid(),name:n,meta:m,topics:[]});closeM('mm');save();renderAll();
+}
+function addTopic(){
+  const mid=document.getElementById('tm-mid').value,n=document.getElementById('tm-n').value.trim();
+  if(!n)return;
+  const m=S.materias.find(m=>m.id===mid);if(!m)return;
+  m.topics.push({id:uid(),name:n,dif:document.getElementById('tm-d').value,done:false,doneDate:null,revisions:[]});
+  document.getElementById('tm-n').value='';closeM('tm');save();renderAll();
+}
+function openTopicM(mid){document.getElementById('tm-mid').value=mid;openM('tm');}
+function toggleTopic(mid,tid){
+  const m=S.materias.find(m=>m.id===mid);if(!m)return;
+  const t=m.topics.find(t=>t.id===tid);if(!t)return;
+  t.done=!t.done;
+  if(t.done){t.doneDate=today();t.revisions=REV_INT.map(d=>({days:d,date:addDays(today(),d),done:false}));}
+  else{t.doneDate=null;t.revisions=[];}
+  save();renderAll();
+}
+function delTopic(mid,tid){const m=S.materias.find(m=>m.id===mid);if(!m)return;m.topics=m.topics.filter(t=>t.id!==tid);save();renderAll();}
+function delMat(mid){S.materias=S.materias.filter(m=>m.id!==mid);save();renderAll();}
+function rMat(){
+  const el=document.getElementById('mat-list');
+  if(!S.materias.length){el.innerHTML='<div class="empty"><div class="empty-i">📚</div>Adicione suas matérias!</div>';return;}
+  el.innerHTML=S.materias.map(m=>{
+    const dn=m.topics.filter(t=>t.done).length,tot=m.topics.length;
+    const pct=tot?Math.round(dn/tot*100):0;
+    return`<div class="subj-card"><div class="subj-hd"><div class="subj-icon">${MICO[m.name]||'📗'}</div><div style="flex:1"><div class="subj-name">${esc(m.name)}</div><div class="subj-meta">${dn}/${tot} tópicos · meta ${m.meta}h/sem</div></div><button class="btn-gh btn-xs" onclick="openTopicM('${m.id}')">+ Tópico</button><button class="tdel" onclick="delMat('${m.id}')">✕</button></div><div class="pb-wrap" style="margin-bottom:.75rem"><div class="pb-fill pb-a" style="width:${pct}%"></div></div>${m.topics.length?m.topics.map(t=>`<div class="topic-row"><div class="t-check ${t.done?'on':''}" onclick="toggleTopic('${m.id}','${t.id}')"></div><div class="t-name ${t.done?'done':''}" onclick="toggleTopic('${m.id}','${t.id}')">${esc(t.name)}</div><span class="badge ${t.dif==='dificil'?'bg-re':t.dif==='facil'?'bg-gr':'bg-am'}" style="font-size:10px">${t.dif}</span>${t.done?`<span style="font-size:10px;color:var(--green)">✓ ${t.doneDate||''}</span>`:''}<button class="tdel" onclick="delTopic('${m.id}','${t.id}')">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:.25rem 0">Clique em + Tópico para adicionar</div>'}</div>`;
+  }).join('');
+}
+
+// ── REVISÕES ──
+function getRevsDue(){
+  const res=[];
+  S.materias.forEach(m=>m.topics.forEach(t=>{if(!t.done||!t.revisions)return;t.revisions.forEach((r,ri)=>{if(!r.done)res.push({mid:m.id,tid:t.id,ri,date:r.date,mn:m.name,tn:t.name,days:r.days});});}));
+  return res.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function doneRev(mid,tid,ri){
+  const m=S.materias.find(m=>m.id===mid);if(!m)return;
+  const t=m.topics.find(t=>t.id===tid);if(!t||!t.revisions[ri])return;
+  t.revisions[ri].done=true;t.revisions[ri].doneDate=today();save();renderAll();
+}
+function revCardHTML(r,td){
+  return`<div class="rev-card"><div class="row-bw"><div><div style="font-size:14px;font-weight:600">${esc(r.tn)}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${esc(r.mn)} · Revisão +${r.days}d</div></div><span style="font-size:12px;font-family:JetBrains Mono,monospace;color:${r.date<td?'var(--red)':'var(--amber)'}">${r.date}</span></div><div style="margin-top:.75rem;text-align:right"><button class="btn-gr btn-sm" onclick="doneRev('${r.mid}','${r.tid}',${r.ri})">✓ Revisei!</button></div></div>`;
+}
+function rRevs(){
+  const td=today(),all=getRevsDue();
+  const late=all.filter(r=>r.date<td),dueT=all.filter(r=>r.date===td),next=all.filter(r=>r.date>td).slice(0,8);
+  document.getElementById('rev-late').innerHTML=late.length?`<div class="badge bg-re" style="margin-bottom:.75rem">⚠ Atrasadas (${late.length})</div>${late.map(r=>revCardHTML(r,td)).join('')}`:'';
+  document.getElementById('rev-today').innerHTML=dueT.length?`<div class="badge bg-am" style="margin-bottom:.75rem">📅 Para hoje (${dueT.length})</div>${dueT.map(r=>revCardHTML(r,td)).join('')}`:'';
+  document.getElementById('rev-next').innerHTML=next.length?`<div class="badge bg-bl" style="margin-bottom:.75rem">🔜 Próximas</div>${next.map(r=>revCardHTML(r,td)).join('')}`:'<div class="empty"><div class="empty-i">🔁</div>Nenhuma revisão pendente!</div>';
+}
+
+// ── HISTÓRICO ──
+function rEstLog(){
+  const wk=new Date();wk.setDate(wk.getDate()-7);const wks=wk.toISOString().split('T')[0];
+  const foco=S.pomoLog.filter(p=>p.mode==='foco');
+  const tot=foco.reduce((a,p)=>a+p.mins,0);
+  const wkt=foco.filter(p=>p.date>=wks).reduce((a,p)=>a+p.mins,0);
+  document.getElementById('el-tot').textContent=fmtMin(tot);
+  document.getElementById('el-wk').textContent=fmtMin(wkt);
+  document.getElementById('el-ss').textContent=foco.length;
+  document.getElementById('el-tp').textContent=S.materias.flatMap(m=>m.topics).filter(t=>t.done).length;
+  const bm={};foco.forEach(p=>{if(p.mat)bm[p.mat]=(bm[p.mat]||0)+p.mins;});
+  const ents=Object.entries(bm).sort((a,b)=>b[1]-a[1]);
+  const bme=document.getElementById('el-mat');
+  bme.innerHTML=ents.length?ents.map(([mat,min])=>{const mx=ents[0][1];return`<div style="margin-bottom:.75rem"><div class="row-bw" style="margin-bottom:4px;font-size:13px"><span>${MICO[mat]||'📗'} ${esc(mat)}</span><span class="mono" style="color:var(--a2)">${fmtMin(min)}</span></div><div class="pb-wrap"><div class="pb-fill pb-a" style="width:${Math.round(min/mx*100)}%"></div></div></div>`}).join(''):'<div style="font-size:13px;color:var(--text3);padding:.5rem 0">Nenhuma sessão registrada</div>';
+  const all=document.getElementById('el-all');
+  const logs=[...foco].reverse().slice(0,20);
+  all.innerHTML=logs.length?logs.map(p=>`<div class="slog-row"><div class="slog-mat">${MICO[p.mat]||'⏱'} ${esc(p.mat||'Sem matéria')}${p.topic?` <span style="color:var(--text3);font-weight:400">· ${esc(p.topic)}</span>`:''}</div><div class="slog-dur">${fmtMin(p.mins)}</div><div class="slog-date">${p.date}</div></div>`).join(''):'<div style="font-size:13px;color:var(--text3);padding:.5rem 0">Nenhuma sessão</div>';
+}
+
+// ── POMODORO ──
+function setMode(mode,mins,btn){
+  if(pomo.running)return;
+  pomo.mode=mode;pomo.total=mins*60;pomo.left=mins*60;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  updatePomo();
+}
+function updatePomo(){
+  const m=Math.floor(pomo.left/60),s=pomo.left%60;
+  document.getElementById('p-disp').textContent=pad(m)+':'+pad(s);
+  document.getElementById('p-lbl').textContent=pomo.mode==='foco'?'Foco':pomo.mode==='curta'?'Pausa curta':'Pausa longa';
+  const frac=pomo.left/pomo.total;
+  const arc=document.getElementById('p-arc');
+  arc.style.strokeDashoffset=CIRC*(1-frac);
+  arc.style.stroke=pomo.mode==='foco'?'var(--a2)':pomo.mode==='curta'?'var(--green)':'var(--blue)';
+  document.getElementById('p-btn').textContent=pomo.running?'⏸ Pausar':'▶ Iniciar';
+  renderPDots();
+}
+function renderPDots(){
+  const goal=parseInt(document.getElementById('p-goal').value)||4;
+  document.getElementById('p-dots').innerHTML=Array.from({length:goal},(_,i)=>`<div class="p-dot ${i<pomo.sessToday?'dn':''}"></div>`).join('');
+}
+function togglePomo(){
+  if(pomo.running){clearInterval(pomo.timer);pomo.running=false;}
+  else{pomo.running=true;pomo.timer=setInterval(tickPomo,1000);}
+  updatePomo();rDash();
+}
+function tickPomo(){
+  pomo.left--;
+  if(pomo.left<=0){
+    clearInterval(pomo.timer);pomo.running=false;
+    if(pomo.mode==='foco'){
+      pomo.sessToday++;
+      S.pomoLog.push({id:uid(),date:today(),mins:Math.round(pomo.total/60),mat:document.getElementById('p-mat').value||null,topic:document.getElementById('p-topic').value.trim()||null,mode:'foco'});
+      save();
+    }
+    pomo.left=pomo.total;
+    alert(pomo.mode==='foco'?'✅ Sessão de foco concluída! Hora de descansar.':'☕ Pausa finalizada! Bora voltar ao foco.');
+  }
+  updatePomo();
+}
+function resetPomo(){clearInterval(pomo.timer);pomo.running=false;pomo.left=pomo.total;updatePomo();}
+function rPomoLog(){
+  const logs=[...S.pomoLog].filter(p=>p.mode==='foco').reverse().slice(0,6);
+  document.getElementById('p-log').innerHTML=logs.length?logs.map(p=>`<div class="slog-row"><div class="slog-mat">${MICO[p.mat]||'⏱'} ${esc(p.mat||'Sem matéria')}${p.topic?` <span style="color:var(--text3)">· ${esc(p.topic)}</span>`:''}</div><div class="slog-dur">${fmtMin(p.mins)}</div><div class="slog-date">${p.date}</div></div>`).join(''):'<div class="empty"><div class="empty-i">⏱</div>Nenhuma sessão ainda</div>';
+}
+
+// ── MODALS ──
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+load();
+
+if(!S.tasks.length&&!S.habits.length&&!S.schedule.length&&!S.materias.length){
+  const td=today();
+  S.tasks=[
+    {id:uid(),text:'Resolver 10 questões de Matemática',priority:'alta',cat:'estudo',done:false,date:td},
+    {id:uid(),text:'Assistir aula de Física — Cinemática',priority:'alta',cat:'estudo',done:false,date:td},
+    {id:uid(),text:'Revisar anotações de Química',priority:'media',cat:'estudo',done:false,date:td},
+    {id:uid(),text:'Praticar programação por 30min',priority:'media',cat:'estudo',done:false,date:td},
+    {id:uid(),text:'Organizar caderno de estudos',priority:'baixa',cat:'pessoal',done:false,date:td},
+  ];
+  S.habits=[
+    {id:uid(),name:'Estudar 2h+',icon:'📚',color:'purple'},
+    {id:uid(),name:'Fazer ao menos 1 sessão Pomodoro',icon:'⏱',color:'blue'},
+    {id:uid(),name:'Beber 2L de água',icon:'💧',color:'blue'},
+    {id:uid(),name:'Exercício físico',icon:'🏃',color:'green'},
+    {id:uid(),name:'Sem redes sociais antes de estudar',icon:'📵',color:'amber'},
+    {id:uid(),name:'Dormir antes da meia-noite',icon:'😴',color:'pink'},
+  ];
+  S.schedule=[
+    {id:uid(),time:'07:00',name:'Acordar e alongar',desc:'5 minutos',cat:'saude'},
+    {id:uid(),time:'07:30',name:'Café da manhã',desc:'Sem tela',cat:'alimentacao'},
+    {id:uid(),time:'08:00',name:'1º Bloco de estudos',desc:'Matéria mais difícil (Exatas)',cat:'trabalho'},
+    {id:uid(),time:'10:00',name:'Pausa + lanche',desc:'15 minutos',cat:'alimentacao'},
+    {id:uid(),time:'10:15',name:'2º Bloco de estudos',desc:'Exercícios e questões',cat:'trabalho'},
+    {id:uid(),time:'12:30',name:'Almoço',desc:'Pausa de 1h',cat:'alimentacao'},
+    {id:uid(),time:'14:00',name:'3º Bloco de estudos',desc:'Revisão e anotações',cat:'trabalho'},
+    {id:uid(),time:'16:30',name:'Exercícios',desc:'Academia ou caminhada',cat:'saude'},
+    {id:uid(),time:'18:30',name:'Jantar',cat:'alimentacao'},
+    {id:uid(),time:'19:30',name:'4º Bloco de estudos',desc:'Revisão leve ou programação',cat:'trabalho'},
+    {id:uid(),time:'21:30',name:'Revisão do dia',desc:'O que estudei? O que falta?',cat:'trabalho'},
+    {id:uid(),time:'22:30',name:'Desligar telas',desc:'Preparar para dormir bem',cat:'pessoal'},
+  ];
+  S.materias=[
+    {id:uid(),name:'Matemática',meta:8,topics:[
+      {id:uid(),name:'Funções quadráticas',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Progressões (PA e PG)',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Trigonometria',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Probabilidade e Estatística',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Geometria plana e espacial',dif:'medio',done:false,doneDate:null,revisions:[]},
+    ]},
+    {id:uid(),name:'Física',meta:6,topics:[
+      {id:uid(),name:'Cinemática',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Dinâmica — Leis de Newton',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Eletrostática',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Termodinâmica',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Óptica geométrica',dif:'facil',done:false,doneDate:null,revisions:[]},
+    ]},
+    {id:uid(),name:'Química',meta:5,topics:[
+      {id:uid(),name:'Estequiometria',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Tabela periódica',dif:'facil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Reações orgânicas',dif:'dificil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Soluções e concentração',dif:'medio',done:false,doneDate:null,revisions:[]},
+    ]},
+    {id:uid(),name:'Programação',meta:4,topics:[
+      {id:uid(),name:'Lógica e algoritmos',dif:'facil',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Estruturas de dados',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Funções e recursão',dif:'medio',done:false,doneDate:null,revisions:[]},
+      {id:uid(),name:'Orientação a objetos',dif:'dificil',done:false,doneDate:null,revisions:[]},
+    ]},
+  ];
+  save();
+}
+
+renderAll();
+updatePomo();
+</script>
+</body>
+</html>
